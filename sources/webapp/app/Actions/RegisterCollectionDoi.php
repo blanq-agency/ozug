@@ -43,6 +43,27 @@ class RegisterCollectionDoi extends Action
         return __('A new draft DOI will be registered with DataCite for the current version of this collection and saved to this entry. Are you sure?');
     }
 
+    protected function fieldItems()
+    {
+        $entry = $this->items->first();
+        $datacite = new DataCite;
+        $date = rescue(fn () => $datacite->collectionDate(CommentaryTree::getCommentariesForLegalDomain($entry, $entry->locale())), report: false);
+        $choosing = ! $entry->hasOrigin() && ! $entry->get('doi_code');
+
+        return collect()
+            ->when($date, fn ($fields) => $fields->put('doi_preview', [
+                'type' => 'html',
+                'display' => __('DOI'),
+                'html' => '<code>'.e($datacite->doi($entry->value('doi_code') ?: '{code}', $entry->locale(), $date)).'</code>',
+            ]))
+            ->when($choosing, fn ($fields) => $fields->put('code', [
+                'type' => 'text',
+                'display' => __('DOI Code'),
+                'validate' => ['required', 'regex:/^[a-z0-9-]+$/'],
+            ]))
+            ->all();
+    }
+
     public function run($entries, $values)
     {
         $entry = $entries->first();
@@ -60,6 +81,16 @@ class RegisterCollectionDoi extends Action
         }
 
         $commentaries = CommentaryTree::getCommentariesForLegalDomain($entry, $entry->locale());
+
+        if (isset($values['code'])) {
+            $taken = CommentaryTree::getLegalDomainEntries('de')->first(fn ($act) => $act->get('doi_code') === $values['code']);
+
+            if ($taken) {
+                throw new RuntimeException(__('“:title” already uses the DOI code “:code”. Choose a different one.', ['title' => $taken->value('title'), 'code' => $values['code']]));
+            }
+
+            $entry->set('doi_code', $values['code']);
+        }
 
         $datacite = new DataCite;
         $doi = $datacite->registerCollection($entry, $commentaries);
