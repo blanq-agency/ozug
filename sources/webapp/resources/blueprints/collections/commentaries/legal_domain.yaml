@@ -34,6 +34,17 @@ tabs:
               read_only: true
               always_save: false
               localizable: true
+              width: 66
+          -
+            handle: doi_code
+            field:
+              display: 'DOI Code'
+              instructions: 'Set in the Register Collection DOI dialog.'
+              width: 33
+              type: text
+              read_only: true
+              always_save: false
+              localizable: false
           -
             handle: bibliography
             field:

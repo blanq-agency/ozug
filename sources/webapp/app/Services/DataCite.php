@@ -16,12 +16,15 @@ class DataCite
 {
     protected const PUBLISHER = 'Open Access Kommentar';
 
-    public function registerCommentary(Entry $entry, Entry $legalDomain): string
+    public function registerCommentary(Entry $entry, Entry $legalDomain, string $slug): string
     {
         $date = $entry->lastModified();
+        $code = $this->code($legalDomain);
+
+        $this->ensureShortSlugIsUnique($entry, $legalDomain, $slug);
 
         return $this->create(array_filter([
-            'doi' => $this->doi("{$legalDomain->slug()}-{$entry->slug()}", $entry->locale(), $date),
+            'doi' => $this->doi("{$code}-{$slug}", $entry->locale(), $date),
             'url' => $this->commentaryUrl($entry),
             'titles' => [['title' => $entry->value('title'), 'lang' => $entry->locale()]],
             'creators' => $this->people($entry->value('assigned_authors')),
@@ -45,7 +48,7 @@ class DataCite
         $date = $this->collectionDate($commentaries);
 
         return $this->create(array_filter([
-            'doi' => $this->doi($legalDomain->slug(), $legalDomain->locale(), $date),
+            'doi' => $this->doi($this->code($legalDomain), $legalDomain->locale(), $date),
             'url' => url($legalDomain->url()),
             'titles' => [['title' => $legalDomain->value('title'), 'lang' => $legalDomain->locale()]],
             'creators' => $this->people(
@@ -91,7 +94,49 @@ class DataCite
 
     public function doi(string $suffix, string $locale, Carbon $date): string
     {
-        return config('services.datacite.prefix')."/oak:{$suffix}:{$locale}:{$this->version($date)}";
+        return config('services.datacite.prefix')."/oak-{$suffix}-{$locale}-{$date->format('Y-m-d')}";
+    }
+
+    public function code(Entry $legalDomain): string
+    {
+        $code = $legalDomain->value('doi_code');
+
+        if (! $code) {
+            throw new RuntimeException(__('The legislative act “:title” has no DOI code yet. Register its collection DOI first, which sets the code.', ['title' => $legalDomain->value('title')]));
+        }
+
+        return $code;
+    }
+
+    public function shortSlug(Entry $commentary): string
+    {
+        if ($override = $commentary->value('doi_slug')) {
+            return $override;
+        }
+
+        $slug = $commentary->root()->slug();
+
+        if (Str::length($slug) <= 30) {
+            return $slug;
+        }
+
+        $cut = Str::substr($slug, 0, 31);
+
+        return Str::contains($cut, '-') ? Str::beforeLast($cut, '-') : Str::substr($slug, 0, 30);
+    }
+
+    protected function ensureShortSlugIsUnique(Entry $entry, Entry $legalDomain, string $slug): void
+    {
+        $clash = CommentaryTree::getCommentariesForLegalDomain($legalDomain, $entry->locale())
+            ->reject(fn ($commentary) => $commentary->id() === $entry->id())
+            ->first(fn ($commentary) => $commentary->value('doi_slug') === $slug);
+
+        if ($clash) {
+            throw new RuntimeException(__('“:title” in the same legislative act already uses the DOI slug “:slug”. Choose a different one.', [
+                'slug' => $slug,
+                'title' => $clash->value('title'),
+            ]));
+        }
     }
 
     public function version(Carbon $date): string

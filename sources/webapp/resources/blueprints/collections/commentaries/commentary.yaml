@@ -70,6 +70,17 @@ tabs:
               read_only: true
               always_save: false
               localizable: true
+              width: 66
+          -
+            handle: doi_slug
+            field:
+              display: 'DOI Slug'
+              instructions: 'Set in the Register DOI dialog.'
+              width: 33
+              type: text
+              read_only: true
+              always_save: false
+              localizable: false
           -
             handle: pdf_commentary
             field:
