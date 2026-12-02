@@ -3,6 +3,8 @@
 use App\Http\Controllers\Frontend\CommentariesController;
 use App\Http\Controllers\Frontend\UsersController;
 use App\Http\Middleware\Localization;
+use App\Http\Middleware\SkipStaticCacheWithQuery;
+use Statamic\StaticCaching\Middleware\Cache as StaticCache;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,18 +25,21 @@ Route::get('/', function () {
 // author and editor detail views
 Route::get('{locale}/{usersType}/{slug}', [UsersController::class, 'show'])
     ->whereIn('usersType', ['autoren', 'herausgeber'])
-    ->middleware(Localization::class);
+    ->middleware([StaticCache::class, SkipStaticCacheWithQuery::class, Localization::class]);
 
 // legal domain PDF download
 Route::get('{locale}/kommentierungen/{legalDomainSlug}/pdf', [CommentariesController::class, 'downloadLegalDomainPdf'])
     ->middleware(Localization::class);
 
 // commentary revision detail view
+// Static caching: these plain Laravel routes are not part of Statamic's
+// "statamic.web" middleware group, so the cache middleware has to be added
+// here. It must stay first so that it wraps the other middleware.
 Route::get('{locale}/kommentierungen/{commentarySlug}/versions/{versionTimestamp}', [CommentariesController::class, 'show'])
-    ->middleware(Localization::class);
+    ->middleware([StaticCache::class, SkipStaticCacheWithQuery::class, Localization::class]);
 // commentary detail view
 Route::get('{locale}/kommentierungen/{commentarySlug}', [CommentariesController::class, 'show'])
-    ->middleware(Localization::class);
+    ->middleware([StaticCache::class, SkipStaticCacheWithQuery::class, Localization::class]);
 // commentary PDF download
 Route::get('{locale}/kommentierungen/{commentarySlug}/print', [CommentariesController::class, 'downloadPdf'])
     ->name('commentaries.print')
