@@ -38,15 +38,16 @@
     {{ stack:scripts }}
   </head>
   <body class="font-sans antialiased bg-ok-beige">
-    <article id="app">
+    <div id="app">
       {{ partial:app/header /}}
 
       <main class="w-full pl-5 pr-4 mx-auto md:pl-12 md:pr-4 lg:px-8 xl:w-10/12 print:m-0 print:p-0 print:w-full">
+        <h1 class="sr-only">{{ if segment_1 === 'autoren' || segment_1 === 'herausgeber' }}{{ if segment_2 }}{{ name }}{{ else }}{{ title }}{{ /if }}{{ else }}{{ title }}{{ /if }}</h1>
         {{ template_content }}
       </main>
 
       {{ partial:app/footer /}}
-    </article>
+    </div>
 
     <script>window.__translations = {{ translations }};</script>
     <script src="{{ mix src='/js/manifest.js' }}"></script>
