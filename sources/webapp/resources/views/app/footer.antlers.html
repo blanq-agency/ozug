@@ -36,6 +36,13 @@
     <div class="flex flex-row pt-6 mr-4 space-x-2">
       {{ footer:social_media }}
         <a class="flex flex-col external" href="{{ $link }}" target="blank" rel="noopener noreferrer">
+          {{ if $link | contains('linkedin.com') }}
+            <span class="sr-only">LinkedIn</span>
+          {{ elseif $link | contains('instagram.com') }}
+            <span class="sr-only">Instagram</span>
+          {{ else }}
+            <span class="sr-only">{{ $link }}</span>
+          {{ /if }}
           <span class="inline-block w-7 h-7">
             {{ $icon }}
           </span>
