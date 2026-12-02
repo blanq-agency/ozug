@@ -16,12 +16,22 @@
           data-src="{{ video | embed_url }}"
           frameborder="0"
           class="w-full h-full"
+          {{ if title }}
+            title="{{ title | sanitize }}"
+          {{ else }}
+            title="Video"
+          {{ /if }}
         ></iframe>
       {{ else video | contains('commons.wikimedia.org/wiki/') }}
         <iframe
           data-src="{{ video + ((video | contains('?')) ? '&embedplayer=yes' : '?embedplayer=yes') }}"
           frameborder="0"
           class="w-full h-full"
+          {{ if title }}
+            title="{{ title | sanitize }}"
+          {{ else }}
+            title="Video"
+          {{ /if }}
         ></iframe>
       {{ /if }}
       <div class="absolute inset-0 grid place-items-center bg-ok-beige" data-oak-marketing-cookies-consent-banner>
