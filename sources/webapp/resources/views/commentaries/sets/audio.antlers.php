@@ -1,7 +1,7 @@
 {{ partial src="commentaries/sets/partials/media_chrome_dependencies" }}
 
 <figure class="flex flex-col" id="{{ id }}">
-  <media-controller audio>
+  <media-controller audio role="group">
     {{ audio }}
       <audio slot="media" src="{{ url }}"></audio>
     {{ /audio }}
