@@ -57,7 +57,9 @@ return [
         'class' => null,
 
         'urls' => [
-            //
+            // search results depend on the query and are open-ended
+            '/de/search*',
+            '/en/search*',
         ],
 
     ],
