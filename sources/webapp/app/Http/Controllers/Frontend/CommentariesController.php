@@ -159,12 +159,24 @@ class CommentariesController extends Controller
             abort(404);
         }
 
-        // Cache the generated view for 7 days
-        if (config('app.env') !== 'local' && !$isLivePreview) {
+        $isPublished = ($commentaryData['status'] ?? null) === 'published';
+
+        // Cache the generated view for 7 days. Unpublished commentaries (visible
+        // to logged-in users only) must never be cached, because the cached copy
+        // is returned before the status check above.
+        if (config('app.env') !== 'local' && !$isLivePreview && $isPublished) {
             Cache::put($cacheKey, $view, now()->addDays(7));
         }
 
-        return $view;
+        $response = response($view);
+
+        // Tells Statamic's static cache not to write unpublished commentaries
+        // to public/static, where nginx would serve them to everyone.
+        if (!$isPublished) {
+            $response->header('X-Statamic-Draft', 'true');
+        }
+
+        return $response;
     }
 
     public function compareRevisions($locale, $commentaryId, $revisionTimestamp1, $revisionTimestamp2, $versionTimestamp = null)
