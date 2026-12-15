@@ -38,17 +38,5 @@ module.exports = {
         },
     },
 
-    plugins: [
-        require('@tailwindcss/forms'),
-        require('@tailwindcss/typography'),
-        function ({ addBase }) {
-            addBase({
-                '.p-4.text-sm.font-medium.text-white.bg-ok-red': {
-                    backgroundColor: '#FBEAE6',
-                    borderLeft: '4px solid #B94733',
-                    color: '#1A1A1A',
-                },
-            });
-        },
-    ],
+    plugins: [require('@tailwindcss/forms'), require('@tailwindcss/typography')],
 };
