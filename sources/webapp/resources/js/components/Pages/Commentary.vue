@@ -46,7 +46,7 @@
     <div class="px-4 md:px-12 lg:px-24 xl:px-32">
 
       <div class="flex flex-col items-center my-8 space-y-6 md:my-12">
-        <div v-if="commentary.original_language && (commentary.original_language !== commentary.locale)" class="p-4 text-sm font-medium" style="background-color: #FBEAE6; border-left: 4px solid #B94733; color: #1A1A1A;">
+        <div v-if="commentary.original_language && (commentary.original_language !== commentary.locale)" class="p-4 text-sm font-medium border-l-4 text-neutral-900 bg-ok-red-light border-ok-red-dark">
           {{ $t("ATTENTION: This version of the commentary is an automatic machine translation of the original. The original version is in :original_language. The translation was done with www.deepl.com. Only the original version is authoritative. The translated form of the commentary cannot be cited.", { original_language: $t(commentary.original_language) }) }}
         </div>
 
