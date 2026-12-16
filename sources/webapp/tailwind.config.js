@@ -28,6 +28,8 @@ module.exports = {
               'ok-orange':      '#fff3d4',
               'ok-blue':        '#d9f7e7',
               'ok-red':         '#E06C56',
+              'ok-red-light':   '#FBEAE6',
+              'ok-red-dark':    '#B94733',
             },
             listStyleType: {
               square: 'square',
